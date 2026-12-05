@@ -21,8 +21,24 @@ jobs:
           distribution: temurin
           java-version: "17"
 
+      - name: Installer Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.26.7"
+
       - name: Installer Gradle
         uses: gradle/actions/setup-gradle@v4
+
+      - name: Installer Android SDK et NDK
+        uses: android-actions/setup-android@v3
+
+      - name: Installer les composants Android
+        run: |
+          sdkmanager "platforms;android-35"
+          sdkmanager "build-tools;35.0.0"
+          sdkmanager "ndk;27.2.12479018"
+
+          echo "ANDROID_NDK_HOME=$ANDROID_SDK_ROOT/ndk/27.2.12479018" >> "$GITHUB_ENV"
 
       - name: Extraire le projet ZIP
         run: |
@@ -39,6 +55,22 @@ jobs:
           fi
 
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+          echo "Projet trouvé : $PROJECT_DIR"
+
+      - name: Construire la bibliothèque libbox
+        run: |
+          cd "$PROJECT_DIR"
+
+          if [ ! -f scripts/build-libbox-android.sh ]; then
+            echo "ERREUR : script build-libbox-android.sh introuvable"
+            exit 1
+          fi
+
+          env -u GITHUB_WORKSPACE \
+            SING_BOX_VERSION=v1.14.7 \
+            bash scripts/build-libbox-android.sh
+
+          ls -lh app/libs/
 
       - name: Compiler BLACKY VPN 2
         run: |
