@@ -1,3 +1,4 @@
+
 name: BLACKY VPN 2 Android Build
 
 on:
@@ -44,6 +45,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+
           PROJECT_DIR="$RUNNER_TEMP/blacky-vpn-project"
 
           test -f BLACKY-VPN-2-STARTER.zip
@@ -87,6 +89,29 @@ jobs:
           chmod +x scripts/build-libbox-android.sh
           ./scripts/build-libbox-android.sh
 
+      - name: Copier libbox.aar dans le projet Android
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          SOURCE_AAR="$GITHUB_WORKSPACE/app/libs/libbox.aar"
+          DEST_AAR="$PROJECT_DIR/app/libs/libbox.aar"
+
+          if [ ! -s "$SOURCE_AAR" ]; then
+            SOURCE_AAR="$(find "$GITHUB_WORKSPACE" -type f -name 'libbox.aar' -print -quit)"
+          fi
+
+          if [ -z "${SOURCE_AAR:-}" ] || [ ! -s "$SOURCE_AAR" ]; then
+            echo "ERREUR : libbox.aar introuvable après la construction."
+            find "$GITHUB_WORKSPACE" -type f -name '*.aar' -print || true
+            exit 1
+          fi
+
+          mkdir -p "$PROJECT_DIR/app/libs"
+          cp "$SOURCE_AAR" "$DEST_AAR"
+          test -s "$DEST_AAR"
+          ls -lh "$DEST_AAR"
+
       - name: Compiler BLACKY VPN 2
         working-directory: ${{ runner.temp }}/blacky-vpn-project
         shell: bash
@@ -100,4 +125,3 @@ jobs:
           name: BLACKY-VPN-2-APK
           path: ${{ runner.temp }}/blacky-vpn-project/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
-          
