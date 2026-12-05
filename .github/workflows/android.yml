@@ -33,6 +33,9 @@ jobs:
         with:
           go-version: '1.26.7'
 
+      - name: Initialiser le SDK Android
+        uses: android-actions/setup-android@v3
+
       - name: Installer les composants Android
         run: |
           yes | sdkmanager --licenses || true
@@ -47,6 +50,7 @@ jobs:
         run: |
           java -version
           go version
+          sdkmanager --version
           echo "NDK: $ANDROID_NDK_HOME"
 
       - name: Donner les permissions aux scripts
