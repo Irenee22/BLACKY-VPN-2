@@ -1,4 +1,3 @@
-
 name: BLACKY VPN 2 Android Build
 
 on:
@@ -29,6 +28,7 @@ jobs:
         uses: actions/setup-go@v5
         with:
           go-version: '1.26.7'
+          cache: false
 
       - name: Installer Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -37,6 +37,8 @@ jobs:
 
       - name: Installer le SDK Android
         uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools'
 
       - name: Extraire le projet Android
         shell: bash
@@ -58,10 +60,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          yes | sdkmanager --licenses >/dev/null || true
 
           sdkmanager \
-            "platform-tools" \
             "platforms;android-35" \
             "build-tools;35.0.0" \
             "ndk;28.2.13676358"
