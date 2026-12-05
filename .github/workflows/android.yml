@@ -31,9 +31,12 @@ jobs:
 
       - name: Installer Android SDK et NDK
         uses: android-actions/setup-android@v3
+        with:
+          accept-android-sdk-licenses: true
 
-      - name: Installer les composants Android
+      - name: Accepter les licences et installer les composants
         run: |
+          yes | sdkmanager --licenses
           sdkmanager "platforms;android-35"
           sdkmanager "build-tools;35.0.0"
           sdkmanager "ndk;27.2.12479018"
